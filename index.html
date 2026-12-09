@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Calculator</title>
+<style>
+  /* ---------- STYLE: how it looks ---------- */
+  body {
+    margin: 0; min-height: 100vh; display: flex;
+    align-items: center; justify-content: center;
+    background: #2b2b2b; font-family: Arial, sans-serif;
+  }
+  .calculator {
+    width: 280px; padding: 16px; border-radius: 14px;
+    background: #1c1c1c; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+  #display {
+    background: #111; color: #fff; text-align: right;
+    font-size: 2rem; padding: 16px 12px; border-radius: 8px;
+    margin-bottom: 12px; overflow-x: auto; min-height: 1.2em;
+  }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  button {
+    padding: 16px 0; font-size: 1.2rem; border: none; border-radius: 8px;
+    background: #3a3a3a; color: #fff; cursor: pointer;
+  }
+  button:hover { background: #4a4a4a; }
+  button.op { background: #c9a227; color: #1c1c1c; font-weight: bold; }
+  button.op:hover { background: #dbb437; }
+  button.wide { grid-column: span 2; }
+</style>
+</head>
+<body>
+
+<!-- ---------- STRUCTURE: what is on the page ---------- -->
+<div class="calculator">
+  <div id="display">0</div>
+  <div class="keys">
+    <button class="wide" onclick="clearAll()">C</button>
+    <button onclick="deleteLast()">⌫</button>
+    <button class="op" onclick="chooseOperator('/')">÷</button>
+
+    <button onclick="addDigit('7')">7</button>
+    <button onclick="addDigit('8')">8</button>
+    <button onclick="addDigit('9')">9</button>
+    <button class="op" onclick="chooseOperator('*')">×</button>
+
+    <button onclick="addDigit('4')">4</button>
+    <button onclick="addDigit('5')">5</button>
+    <button onclick="addDigit('6')">6</button>
+    <button class="op" onclick="chooseOperator('-')">−</button>
+
+    <button onclick="addDigit('1')">1</button>
+    <button onclick="addDigit('2')">2</button>
+    <button onclick="addDigit('3')">3</button>
+    <button class="op" onclick="chooseOperator('+')">+</button>
+
+    <button class="wide" onclick="addDigit('0')">0</button>
+    <button onclick="addDigit('.')">.</button>
+    <button class="op" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  /* ---------- LOGIC: how it works ---------- */
+
+  // The calculator's memory (its "state")
+  let current = "0";        // the number being typed
+  let previous = null;      // the first number, saved when you press an operator
+  let operator = null;      // + - * /
+  let startNewNumber = false;
+
+  const display = document.getElementById("display");
+
+  function updateDisplay() {
+    display.textContent = current;
+  }
+
+  function addDigit(d) {
+    if (startNewNumber) { current = "0"; startNewNumber = false; }
+    if (d === "." && current.includes(".")) return;   // only one decimal point
+    current = (current === "0" && d !== ".") ? d : current + d;
+    updateDisplay();
+  }
+
+  function chooseOperator(op) {
+    if (operator !== null && !startNewNumber) calculate();  // allows 2 + 3 + 4
+    previous = current;
+    operator = op;
+    startNewNumber = true;
+  }
+
+  function calculate() {
+    if (operator === null || previous === null) return;
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    let result;
+
+    if (operator === "+") result = a + b;
+    if (operator === "-") result = a - b;
+    if (operator === "*") result = a * b;
+    if (operator === "/") {
+      if (b === 0) {                       // handle the divide-by-zero mistake
+        current = "Cannot divide by 0";
+        previous = null; operator = null; startNewNumber = true;
+        updateDisplay();
+        return;
+      }
+      result = a / b;
+    }
+
+    current = String(parseFloat(result.toFixed(10)));  // avoids 0.1 + 0.2 problems
+    previous = null; operator = null; startNewNumber = true;
+    updateDisplay();
+  }
+
+  function clearAll() {
+    current = "0"; previous = null; operator = null; startNewNumber = false;
+    updateDisplay();
+  }
+
+  function deleteLast() {
+    if (startNewNumber) return;
+    current = current.length > 1 ? current.slice(0, -1) : "0";
+    updateDisplay();
+  }
+
+  /* ---------- YOUR CHALLENGES (do one at a time, commit each) ----------
+     1. Add a % button.
+     2. Add keyboard support (listen for "keydown" events).
+     3. Show the full sum above the result, e.g. "12 + 5".
+     4. Keep a history list of past calculations.
+     5. Add a square root and a power (x²) button.
+     6. Write tests for calculate() once you move it into its own file.
+  ------------------------------------------------------------------- */
+</script>
+</body>
+</html>
